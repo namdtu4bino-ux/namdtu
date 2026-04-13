@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<title>Student Reyting Final</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+:root{
+    --bg: rgba(255,255,255,0.75);
+    --card: white;
+    --text: black;
+    --hover: rgba(0,0,0,0.05);
+}
+
+body.dark{
+    --bg: rgba(0,0,0,0.75);
+    --card: #1e1e1e;
+    --text: white;
+    --hover: rgba(255,255,255,0.15);
+}
+
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:url("https://images.unsplash.com/photo-1523240795612-9a054b0db644") no-repeat center/cover;
+}
+
+.overlay{
+    position:absolute;
+    width:100%;
+    height:100%;
+    background:var(--bg);
+}
+
+.container{
+    position:relative;
+    display:flex;
+    gap:15px;
+}
+
+/* FORM */
+.box{
+    width:320px;
+    background:var(--card);
+    color:var(--text);
+    padding:15px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    text-align:center;
+}
+
+/* CARD */
+.card{
+    width:320px;
+    background:var(--card);
+    color:var(--text);
+    padding:15px;
+    border-radius:12px;
+    box-shadow:0 10px 25px rgba(0,0,0,0.2);
+    text-align:center;
+    display:none;
+}
+
+.avatar{
+    width:70px;
+    height:70px;
+    margin:0 auto 10px;
+    border-radius:50%;
+    background:linear-gradient(135deg,#000,#555);
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    font-size:30px;
+    color:white;
+}
+
+/* INPUT */
+input,select{
+    width:100%;
+    padding:7px;
+    margin:5px 0;
+    border-radius:6px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:8px;
+    border:none;
+    background:black;
+    color:white;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+button:hover{
+    background:var(--hover);
+    color:var(--text);
+}
+
+.step{display:none;}
+.active{display:block;}
+
+.toggle{
+    position:absolute;
+    top:-40px;
+    right:0;
+    cursor:pointer;
+    font-size:14px;
+}
+
+#natija{
+    margin-top:10px;
+    font-size:14px;
+}
+
+/* FOOTER */
+.footer{
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    padding: 8px;
+    font-size: 12px;
+    text-align: center;
+
+    background: rgba(0,0,0,0.65);
+    color: white;
+
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+
+    backdrop-filter: blur(6px);
+}
+</style>
+</head>
+
+<body>
+
+<div class="overlay"></div>
+
+<div class="container">
+
+<!-- FORM -->
+<div class="box">
+
+<div class="toggle" onclick="toggleTheme()">🌙</div>
+
+<div id="step1" class="step active">
+    <h3>Talaba</h3>
+    <input id="ism" placeholder="Ism">
+    <input id="fam" placeholder="Familiya">
+    <button onclick="next1()">Keyingi</button>
+</div>
+
+<div id="step2" class="step">
+    <h3>Universitet</h3>
+    <input list="uni" id="univer" placeholder="Universitet">
+
+    <datalist id="uni">
+        <option value="TATU">
+        <option value="O'zMU">
+        <option value="TDIU">
+        <option value="TMI">
+        <option value="SamDU">
+        <option value="AndDU">
+        <option value="NamDU">
+        <option value="FarPI">
+        <option value="QarDU">
+        <option value="BuxDU">
+    </datalist>
+
+    <button onclick="next2()">Keyingi</button>
+</div>
+
+<div id="step3" class="step">
+    <h3>Kurs</h3>
+    <select id="kurs">
+        <option>1</option>
+        <option>2</option>
+        <option>3</option>
+        <option>4</option>
+    </select>
+    <button onclick="next3()">Keyingi</button>
+</div>
+
+<div id="step4" class="step">
+    <h3>Reyting</h3>
+
+    <input type="number" id="n" placeholder="Fanlar soni">
+    <button onclick="yarat()">Kiritish</button>
+
+    <div id="inputs"></div>
+
+    <button onclick="hisobla()">Hisoblash</button>
+</div>
+
+</div>
+
+<!-- CARD -->
+<div class="card" id="card">
+
+    <div class="avatar">👤</div>
+
+    <h3>Student Card</h3>
+
+    <div id="natija"></div>
+
+    <canvas id="chart" width="250"></canvas>
+</div>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    👤 Qoldashaliyev Samandar |
+    🎓 Mexanika fakulteti |
+    📚 Talabalar reytingi |
+    🎓 4-kurs |
+    📅 2026-yil
+</footer>
+
+<script>
+
+function show(n){
+    for(let i=1;i<=4;i++){
+        document.getElementById("step"+i).classList.remove("active");
+    }
+    document.getElementById("step"+n).classList.add("active");
+}
+
+function next1(){
+    if(!ism.value || !fam.value) return alert("Ism kiriting");
+    show(2);
+}
+
+function next2(){
+    if(!univer.value) return alert("Universitet kiriting");
+    show(3);
+}
+
+function next3(){
+    show(4);
+}
+
+function yarat(){
+    let n = document.getElementById("n").value;
+    let div = document.getElementById("inputs");
+    div.innerHTML = "";
+
+    for(let i=0;i<n;i++){
+        div.innerHTML += `
+        <input id="b${i}" placeholder="Baho ${i+1}">
+        <input id="w${i}" placeholder="Og'irlik ${i+1}">
+        `;
+    }
+}
+
+function hisobla(){
+    let n = document.getElementById("n").value;
+
+    let sum=0, wsum=0;
+    let labels=[], data=[];
+
+    for(let i=0;i<n;i++){
+        let b = +document.getElementById("b"+i).value;
+        let w = +document.getElementById("w"+i).value;
+
+        sum += b*w;
+        wsum += w;
+
+        labels.push("Fan "+(i+1));
+        data.push(b);
+    }
+
+    let r = sum/wsum;
+
+    let ism = document.getElementById("ism").value;
+    let fam = document.getElementById("fam").value;
+    let uni = document.getElementById("univer").value;
+    let kurs = document.getElementById("kurs").value;
+
+    document.getElementById("natija").innerHTML =
+    `<b>${ism} ${fam}</b><br>
+     🏫 ${uni}<br>
+     📚 ${kurs}-kurs<br>
+     ⭐ Reyting: ${r.toFixed(2)}`;
+
+    document.getElementById("card").style.display = "block";
+
+    drawChart(labels,data);
+}
+
+function drawChart(labels,data){
+    new Chart(document.getElementById("chart"),{
+        type:"bar",
+        data:{
+            labels:labels,
+            datasets:[{
+                label:"Baholar",
+                data:data
+            }]
+        }
+    });
+}
+
+function toggleTheme(){
+    document.body.classList.toggle("dark");
+}
+
+</script>
+
+</body>
+</html>
